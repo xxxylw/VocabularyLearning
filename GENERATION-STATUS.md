@@ -11,6 +11,11 @@ using its default model, catalog model and two compatibility candidates all
 returned HTTP 400 model_not_found / not supported with a ChatGPT account.
 No third-party gateway was contacted and no API credential was exported.
 
+Retry: prompt v2-learning frames the task as original vocabulary study notes,
+uses mostly A1-B1 words and short explanations with original examples. A new
+one-word request also failed with model_not_found. This is a model access error,
+not a content refusal. Validated definitions remain 0/16,858.
+
 Resume only after a minimal provider request succeeds. Supply a supported model
 to runner.py and verify a small content sample before launching a full job.
 The job wrapper's default model must also be updated to that proven model.

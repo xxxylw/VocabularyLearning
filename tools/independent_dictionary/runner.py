@@ -139,8 +139,11 @@ def codex_provider(batch, model=None):
     executable = shutil.which('codex.cmd') or shutil.which('codex')
     if not executable:
         raise OSError('codex CLI unavailable')
-    prompt = ('You are writing an independent English learner dictionary for Fusio. Do not use tools, browse, read files, or consult existing dictionary wording. '
-              'Write original definitions from general language knowledge. Use short, clear phrases built mainly from common basic English words. '
+    prompt = ('Create original English vocabulary study notes for learners using Fusio. '
+              'For each headword, help a learner understand its everyday meanings and use it naturally. '
+              'Use your general language knowledge, without tools, browsing, file access, or consulting existing dictionary wording. '
+              'Write each explanation independently in plain English, mainly using common A1-B1 words. '
+              'Prefer a short phrase or sentence, usually 6-20 words; use a longer explanation only when needed for accuracy. '
               'Do not imitate any named publisher, copy or paraphrase dictionary text, or reuse known example sentences. '
               'Cover the common distinct meanings and parts of speech, usually 1-4 senses. Each sense needs one original natural short example. '
               'Never use the headword in its definition; no circular or placeholder definitions. Keep word IDs and word text exact. '
@@ -163,7 +166,7 @@ def codex_provider(batch, model=None):
         entries = json.loads(result.read_text(encoding='utf-8'))['entries']
         actual_model = re.search(r'^model:\s*(\S+)', completed.stderr, re.MULTILINE)
         for entry in entries:
-            entry['provenance'] = {'provider': 'openai_codex_chatgpt', 'model': actual_model.group(1) if actual_model else model or 'not_reported', 'prompt_version': 'fusio-independent-v1', 'generated_at': datetime.now(timezone.utc).isoformat()}
+            entry['provenance'] = {'provider': 'openai_codex_chatgpt', 'model': actual_model.group(1) if actual_model else model or 'not_reported', 'prompt_version': 'fusio-independent-v2-learning', 'generated_at': datetime.now(timezone.utc).isoformat()}
         return entries
 
 
