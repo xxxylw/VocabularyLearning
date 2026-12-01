@@ -72,7 +72,7 @@ if __name__ == '__main__':
     os.environ['GIT_TERMINAL_PROMPT'] = '0'
     os.chdir(ROOT)
     if '--sync-only' not in sys.argv:
-        status = subprocess.run([sys.executable, 'tools/independent_dictionary/runner.py', '--manifest', 'manifest/words.jsonl', '--output', 'independent-content/entries.jsonl', '--batch-size', '50', '--retries', '1', '--model', 'gpt-6.2-sol', '--books', 'manifest/books.jsonl', '--memberships', 'manifest/membership.jsonl', '--sqlite', 'independent-content/content.sqlite'], cwd=ROOT).returncode
+        status = subprocess.run([sys.executable, 'tools/independent_dictionary/runner.py', '--manifest', 'manifest/words.jsonl', '--output', 'independent-content/entries.jsonl', '--batch-size', '50', '--retries', '1', '--model', 'gpt-6.1-sol', '--books', 'manifest/books.jsonl', '--memberships', 'manifest/membership.jsonl', '--sqlite', 'independent-content/content.sqlite'], cwd=ROOT).returncode
         # Incomplete output is still archived honestly as an unfinished checkpoint.
         print('generation_exit=' + str(status), flush=True)
     print(json.dumps(synchronize()), flush=True)

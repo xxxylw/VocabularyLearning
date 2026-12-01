@@ -14,6 +14,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+import time
 
 PARTS_OF_SPEECH = {'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'determiner', 'article', 'preposition', 'conjunction', 'interjection', 'auxiliary verb', 'modal verb', 'number', 'numeral', 'phrase', 'exclamation', 'prefix', 'suffix', 'abbreviation', 'proper noun', 'particle', 'phrasal verb', 'contraction', 'combining form'}
 
@@ -88,7 +89,7 @@ def validate(words, entries):
             'review_note': 'Automated structural validation only. Semantic accuracy and legal clearance are not certified.'}
 
 
-def generate(words, output, provider, batch_size=25, retries=2):
+def generate(words, output, provider, batch_size=25, retries=2, max_seconds=None):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     entries = read_jsonl(output)
@@ -100,9 +101,14 @@ def generate(words, output, provider, batch_size=25, retries=2):
     pending = [w for w in words if w['id'] not in existing_ids]
     failures = []
     consecutive_failures = 0
+    deadline = time.monotonic() + max_seconds if max_seconds is not None else float('inf')
     for offset in range(0, len(pending), batch_size):
+        if time.monotonic() >= deadline:
+            break
         batch = pending[offset:offset + batch_size]
         for attempt in range(retries + 1):
+            if time.monotonic() >= deadline:
+                break
             try:
                 generated = provider(batch)
                 report = validate(batch, generated)
@@ -136,7 +142,8 @@ def schema():
 
 
 def codex_provider(batch, model=None):
-    executable = shutil.which('codex.cmd') or shutil.which('codex')
+    runtime = os.environ.get('CODEX_APP_RUNTIME_CLI_PATH')
+    executable = runtime if runtime and Path(runtime).is_file() else shutil.which('codex.cmd') or shutil.which('codex')
     if not executable:
         raise OSError('codex CLI unavailable')
     prompt = ('Create original English vocabulary study notes for learners using Fusio. '
@@ -154,7 +161,7 @@ def codex_provider(batch, model=None):
         directory = Path(tmp)
         schema_path, result = directory / 'schema.json', directory / 'result.json'
         atomic_json(schema_path, schema())
-        command = [executable, 'exec', '--ignore-user-config', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only', '--output-schema', str(schema_path), '-o', str(result), '-C', str(directory), '-']
+        command = [executable, 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only', '--output-schema', str(schema_path), '-o', str(result), '-C', str(directory), '-']
         if model:
             command[2:2] = ['--model', model]
         command[2:2] = ['-c', 'model_reasoning_effort="low"']
@@ -208,10 +215,11 @@ def main():
     parser.add_argument('--retries', type=int, default=2)
     parser.add_argument('--limit', type=int)
     parser.add_argument('--validate-only', action='store_true')
-    parser.add_argument('--model', default='gpt-6.2-sol')
+    parser.add_argument('--model', default='gpt-6.1-sol')
     parser.add_argument('--books', type=Path)
     parser.add_argument('--memberships', type=Path)
     parser.add_argument('--sqlite', type=Path)
+    parser.add_argument('--max-seconds', type=float)
     args = parser.parse_args()
     if args.batch_size < 1 or args.retries < 0 or args.limit is not None and args.limit < 1:
         parser.error('positive batch size/limit and nonnegative retries required')
@@ -225,7 +233,7 @@ def main():
         args.output.parent.mkdir(parents=True, exist_ok=True)
         atomic_json(args.output.parent / 'report.json', report)
     else:
-        report = generate(words, args.output, lambda batch: codex_provider(batch, args.model), args.batch_size, args.retries)
+        report = generate(words, args.output, lambda batch: codex_provider(batch, args.model), args.batch_size, args.retries, args.max_seconds)
     if args.sqlite:
         if not args.books or not args.memberships or not report['complete']:
             parser.error('SQLite export requires books, memberships and complete validated content')

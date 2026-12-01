@@ -1,0 +1,33 @@
+{
+  "started_or_updated_at": "2026-12-01T16:05:11.631472+00:00",
+  "seed_words": 50,
+  "expected_words": 16858,
+  "deployed": false,
+  "workers": [
+    {
+      "number": 0,
+      "round": 0,
+      "finished": false,
+      "pid": 17340,
+      "generated_words": 0,
+      "expected_words": 5603
+    },
+    {
+      "number": 1,
+      "round": 0,
+      "finished": false,
+      "pid": 55864,
+      "generated_words": 0,
+      "expected_words": 5603
+    },
+    {
+      "number": 2,
+      "round": 0,
+      "finished": false,
+      "pid": 47572,
+      "generated_words": 0,
+      "expected_words": 5602
+    }
+  ],
+  "generated_words": 50
+}

@@ -7,5 +7,6 @@ dist/
 .venv/
 build/
 probe/
+nightly-work/
 *.jsonl.tmp
 *.sqlite.tmp

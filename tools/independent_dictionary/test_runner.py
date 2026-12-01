@@ -72,6 +72,13 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(attempts), 3)
         self.assertFalse(report['complete'])
 
+    def test_time_budget_stops_before_starting_another_batch(self):
+        def forbidden(_):
+            self.fail('provider called after time budget exhausted')
+        with tempfile.TemporaryDirectory() as tmp:
+            report = self.runner.generate(self.words, Path(tmp) / 'entries.jsonl', forbidden, max_seconds=0)
+        self.assertFalse(report['complete'])
+
 
 if __name__ == '__main__':
     unittest.main()
