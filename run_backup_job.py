@@ -55,7 +55,7 @@ def synchronize():
         raise RuntimeError('GitHub commit verification failed')
     bundle = ROOT.parent / 'dictionary-snapshot.tar.gz'
     # Archive committed blobs, never a concurrently changing live progress file.
-    run(['git', 'archive', '--format=tar.gz', '--output=' + str(bundle), commit, '--', *[p.as_posix() for p in files]])
+    run(['git', '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=tar.gz', '--output=' + str(bundle), commit, '--', *[p.as_posix() for p in files]])
     digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
     target = ARCHIVE + '/snapshots/' + commit
     run(['ssh', *SSH, REMOTE, 'mkdir -p ' + target])
