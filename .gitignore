@@ -6,3 +6,6 @@ node_modules/
 dist/
 .venv/
 build/
+probe/
+*.jsonl.tmp
+*.sqlite.tmp
