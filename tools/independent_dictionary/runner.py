@@ -121,6 +121,8 @@ def generate(words, output, provider, batch_size=25, retries=2, max_seconds=None
                 consecutive_failures = 0
                 break
             except (ValueError, OSError, subprocess.SubprocessError) as error:
+                if attempt < retries and ('codex execution failed' in str(error) or isinstance(error, (OSError, subprocess.SubprocessError))):
+                    time.sleep(min(20, max(0, deadline - time.monotonic())))
                 if attempt == retries:
                     failures.append({'word_ids': [w['id'] for w in batch], 'error_type': type(error).__name__, 'detail': str(error)[:1000]})
                     consecutive_failures += 1
@@ -139,6 +141,26 @@ def schema():
     sense = {'type': 'object', 'properties': {k: {'type': 'string'} for k in ('part_of_speech', 'definition', 'example')}, 'required': ['part_of_speech', 'definition', 'example'], 'additionalProperties': False}
     entry = {'type': 'object', 'properties': {'word_id': {'type': 'string'}, 'word': {'type': 'string'}, 'senses': {'type': 'array', 'items': sense}, 'source': {'type': 'string', 'enum': ['fusio_original_ai']}, 'review_status': {'type': 'string', 'enum': ['unreviewed']}}, 'required': ['word_id', 'word', 'senses', 'source', 'review_status'], 'additionalProperties': False}
     return {'type': 'object', 'properties': {'entries': {'type': 'array', 'items': entry}}, 'required': ['entries'], 'additionalProperties': False}
+
+
+def classify_provider_error(text):
+    """Return an allowlisted category only; never persist arbitrary provider logs."""
+    # Prefer terminal error messages; do not classify quoted instructions in logs.
+    lines = text.splitlines()
+    terminal_errors = [line for line in lines if re.match(r'^\s*(?:ERROR:|error:|Error:)', line)]
+    text = '\n'.join(terminal_errors or lines[-20:]).lower()
+    for category, signatures in (
+        ('quota_exhausted', ('usage_limit_reached', 'insufficient_quota', 'usage limit', 'quota exceeded', 'credit balance')),
+        ('rate_limit', ('rate_limit', 'too many requests', 'status: 429', 'status=429', '429')),
+        ('authentication_failed', ('unauthorized', 'invalid_api_key', 'token_expired', 'refresh token', '401', '403 forbidden')),
+        ('model_not_found', ('model_not_found', 'model_not_in_accessible_catalog')),
+        ('invalid_schema', ('invalid_json_schema', 'invalid schema', 'invalid response_format')),
+        ('network_error', ('connection reset', 'connection refused', 'dns error', 'timed out', 'network', 'stream disconnected', 'connection closed', 'websocket')),
+        ('server_error', ('internal server error', '502 bad gateway', '503 service unavailable', 'status: 500', 'status=500')),
+    ):
+        if any(signature in text for signature in signatures):
+            return category
+    return 'no_validated_result'
 
 
 def codex_provider(batch, model=None):
@@ -168,7 +190,7 @@ def codex_provider(batch, model=None):
         completed = subprocess.run(command, input=prompt, capture_output=True, text=True, encoding='utf-8', timeout=900)
         if completed.returncode or not result.exists():
             # Logs can contain service details: do not persist stdout/stderr.
-            reason = 'model_not_found' if 'model_not_found' in completed.stderr else 'no_validated_result'
+            reason = classify_provider_error(completed.stderr + '\n' + completed.stdout)
             raise ValueError('codex execution failed (exit=' + str(completed.returncode) + ', reason=' + reason + ')')
         entries = json.loads(result.read_text(encoding='utf-8'))['entries']
         actual_model = re.search(r'^model:\s*(\S+)', completed.stderr, re.MULTILINE)

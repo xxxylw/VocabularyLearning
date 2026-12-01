@@ -4,6 +4,7 @@ import sqlite3
 import unittest
 from pathlib import Path
 from contextlib import closing
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location('runner', Path(__file__).with_name('runner.py'))
 
@@ -78,6 +79,23 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             report = self.runner.generate(self.words, Path(tmp) / 'entries.jsonl', forbidden, max_seconds=0)
         self.assertFalse(report['complete'])
+
+    def test_provider_errors_classify_without_echoing_credentials(self):
+        cases = {'usage_limit_reached token=secret': 'quota_exhausted', '429 Too Many Requests token=secret': 'rate_limit', '401 Unauthorized token=secret': 'authentication_failed', 'model_not_found': 'model_not_found', 'connection reset by peer': 'network_error', 'unrecognized message token=secret': 'no_validated_result'}
+        for text, expected in cases.items():
+            self.assertEqual(self.runner.classify_provider_error(text), expected)
+
+    def test_provider_retry_waits_before_retry(self):
+        attempts = []
+        def provider(_):
+            attempts.append(1)
+            if len(attempts) == 1:
+                raise ValueError('codex execution failed (reason=network_error)')
+            return [self.entry]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(self.runner.time, 'sleep') as sleep:
+            report = self.runner.generate(self.words, Path(tmp) / 'entries.jsonl', provider, retries=1)
+            sleep.assert_called_once_with(20)
+        self.assertTrue(report['complete'])
 
 
 if __name__ == '__main__':

@@ -8,5 +8,6 @@ dist/
 build/
 probe/
 nightly-work/
+nightly-work-*-checkpoint/
 *.jsonl.tmp
 *.sqlite.tmp

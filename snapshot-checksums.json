@@ -1,7 +1,7 @@
 {
-  ".gitignore": "c35b3ad3e5c43945771d76141021cea3b599025d51ee0d30c72eb9e6cbb34850",
+  ".gitignore": "30ccf5d13d83bd52beeea8e13b61b573d9a7cee6924933ebb28ec65492f852a5",
   "README-independent-dictionary.md": "c3b4072cf66d5fd045a735c4c18747bf5875fb022592954f17ae1ca15480e86b",
-  "GENERATION-STATUS.md": "a232d24016bae11bfabfa973c16c6cf8fcf5fb5b229e4b45dcd0bdbce4c34ec7",
+  "GENERATION-STATUS.md": "1cb5ffac097ad10deb00310b1b8b0f1bf3e715edb5df08fe93f110c32ae81de5",
   "export_dictionary_manifest.py": "7cdf7fb6f9e8ed64e560cc11ab2e26f879cd60dadc9b929d3f17798875b45f04",
   "run_backup_job.py": "3c859893df93bc5f54d9761f46aad234d28c555267b7ce04bb36028e277e953b",
   "inventory-checksums.json": "3fcc24b197c1dff1ff343ccf095a78d614858743d019f2ab563f01aca588a771",
@@ -12,9 +12,9 @@
   "independent-content/entries.jsonl": "82760f85a78a1953b9f2a3e8c7386cd3c90a7cc1215ceee381f678199a38984f",
   "independent-content/report.json": "cdb84bac61afeb54007acf1bf5ea0f12a576782adad3d6b068b2371de28f3f48",
   "tools/independent_dictionary/DESIGN.md": "f04c66db7587887e9ecc8ba1b472e81214b97b85e4da879a4c928e9e0f6ab59a",
-  "tools/independent_dictionary/nightly_job.py": "9fcf02fa07327c514d1820cebdaa7494285d7dd234b608a77a2f697ea57ac4ea",
-  "tools/independent_dictionary/runner.py": "16a46a2a020e3c00ad40a0f31371334583871f0c26cf4713598dfa2e83dbf4d1",
+  "tools/independent_dictionary/nightly_job.py": "c60d495084b370e58fe58770c6ee1efd18b90d4377103a4bd94d5ab6f64d49c1",
+  "tools/independent_dictionary/runner.py": "441521096b7e50c89395ee209f9adc17a248721e3063a08f1610c7d0a42401ac",
   "tools/independent_dictionary/test_export.py": "0df34e4802b4a96a8de495f54219003e6ba8d07343304c89b04e5f5c2663a03d",
   "tools/independent_dictionary/test_nightly.py": "71d343e75591b4d1aabfbde3c9f5840813fd735d7e00c60edf176c5413a87854",
-  "tools/independent_dictionary/test_runner.py": "46d138400566cced9ccafef45fca25bd0a22d1e9895e9f3e77e90f5f70090021"
+  "tools/independent_dictionary/test_runner.py": "5d19e2620c6864b0a487cf6d14fe00a264a39e927f49b413d91ecd7e90c60c55"
 }

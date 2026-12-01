@@ -85,6 +85,16 @@ def main():
                 job['last_exit'] = process.returncode
                 job['generated_words'] = report.get('generated_words', 0)
                 fatal_provider = any('codex execution failed' in failure.get('detail', '') or 'TimeoutExpired' == failure.get('error_type') for failure in report.get('failed_batches', []))
+                reasons = []
+                for failure in report.get('failed_batches', []):
+                    detail = failure.get('detail', '')
+                    if 'reason=' in detail:
+                        reasons.append(detail.split('reason=', 1)[1].split(')', 1)[0])
+                    elif failure.get('error_type') == 'TimeoutExpired':
+                        reasons.append('provider_timeout')
+                    else:
+                        reasons.append('content_validation_or_execution_error')
+                job['failure_reasons'] = sorted(set(reasons))
                 job['round'] += 1
                 if report.get('complete') or fatal_provider:
                     job['finished'] = True
@@ -100,7 +110,7 @@ def main():
         for job in jobs:
             report_path = job['directory'] / 'report.json'
             report = json.loads(report_path.read_text(encoding='utf-8')) if report_path.exists() else {}
-            status['workers'].append({'number': job['number'], 'round': job['round'], 'finished': job['finished'], 'pid': job['process'].pid if job['process'] else None, 'generated_words': report.get('generated_words', 0), 'expected_words': report.get('expected_words', len(runner.read_jsonl(job['manifest'])))})
+            status['workers'].append({'number': job['number'], 'round': job['round'], 'finished': job['finished'], 'pid': job['process'].pid if job['process'] else None, 'generated_words': report.get('generated_words', 0), 'expected_words': report.get('expected_words', len(runner.read_jsonl(job['manifest']))), 'failure_reasons': job.get('failure_reasons', [])})
         status['generated_words'] = len(seeds) + sum(worker['generated_words'] for worker in status['workers'])
         runner.atomic_json(state_path, status)
         if any(not job['finished'] for job in jobs):
