@@ -32,7 +32,7 @@ def synchronize():
     for directory in ('manifest', 'independent-content', 'tools/independent_dictionary'):
         base = ROOT / directory
         if base.exists():
-            files.extend(f.relative_to(ROOT) for f in base.rglob('*') if f.is_file() and '__pycache__' not in f.parts and not f.name.endswith('.tmp') and (f.suffix != '.sqlite' or report['complete']))
+            files.extend(f.relative_to(ROOT) for f in base.rglob('*') if f.is_file() and '__pycache__' not in f.parts and f.name != 'job-state.json' and not f.name.endswith('.tmp') and (f.suffix != '.sqlite' or report['complete']))
     for directory in ('docs/superpowers/specs', 'docs/superpowers/plans'):
         files.extend(f.relative_to(ROOT) for f in (ROOT / directory).glob('*independent*') if f.is_file())
     hashes = {p.as_posix(): hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files}
@@ -50,9 +50,8 @@ def synchronize():
     if remote_commit != commit:
         raise RuntimeError('GitHub commit verification failed')
     bundle = ROOT.parent / 'dictionary-snapshot.tar.gz'
-    with tarfile.open(bundle, 'w:gz') as tar:
-        for path in files:
-            tar.add(ROOT / path, arcname=path.as_posix())
+    # Archive committed blobs, never a concurrently changing live progress file.
+    run(['git', 'archive', '--format=tar.gz', '--output=' + str(bundle), commit, '--', *[p.as_posix() for p in files]])
     digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
     target = ARCHIVE + '/snapshots/' + commit
     run(['ssh', *SSH, REMOTE, 'mkdir -p ' + target])
