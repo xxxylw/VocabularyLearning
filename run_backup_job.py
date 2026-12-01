@@ -28,7 +28,7 @@ def synchronize():
         raise RuntimeError('Invalid generated checkpoint')
     if report['complete']:
         run([sys.executable, 'tools/independent_dictionary/runner.py', '--manifest', 'manifest/words.jsonl', '--output', 'independent-content/entries.jsonl', '--validate-only', '--books', 'manifest/books.jsonl', '--memberships', 'manifest/membership.jsonl', '--sqlite', 'independent-content/content.sqlite'])
-    files = [Path('.gitignore'), Path('README-independent-dictionary.md'), Path('export_dictionary_manifest.py'), Path('run_backup_job.py'), Path('inventory-checksums.json')]
+    files = [Path('.gitignore'), Path('README-independent-dictionary.md'), Path('GENERATION-STATUS.md'), Path('export_dictionary_manifest.py'), Path('run_backup_job.py'), Path('inventory-checksums.json')]
     for directory in ('manifest', 'independent-content', 'tools/independent_dictionary'):
         base = ROOT / directory
         if base.exists():
