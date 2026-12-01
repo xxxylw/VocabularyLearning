@@ -35,7 +35,11 @@ def synchronize():
             files.extend(f.relative_to(ROOT) for f in base.rglob('*') if f.is_file() and '__pycache__' not in f.parts and f.name != 'job-state.json' and not f.name.endswith('.tmp') and (f.suffix != '.sqlite' or report['complete']))
     for directory in ('docs/superpowers/specs', 'docs/superpowers/plans'):
         files.extend(f.relative_to(ROOT) for f in (ROOT / directory).glob('*independent*') if f.is_file())
-    hashes = {p.as_posix(): hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files}
+    staged_before = set(run(['git', 'diff', '--cached', '--name-only']).splitlines())
+    if staged_before - ({p.as_posix() for p in files} | {'snapshot-checksums.json'}):
+        raise RuntimeError('Unrelated staged files; refusing commit')
+    run(['git', 'add', '--', *[str(p) for p in files]])
+    hashes = {p.as_posix(): hashlib.sha256(subprocess.run(['git', 'show', ':' + p.as_posix()], cwd=ROOT, check=True, capture_output=True).stdout).hexdigest() for p in files}
     (ROOT / 'snapshot-checksums.json').write_text(json.dumps(hashes, indent=2) + '\n', encoding='utf-8')
     files.append(Path('snapshot-checksums.json'))
     staged = set(run(['git', 'diff', '--cached', '--name-only']).splitlines())
