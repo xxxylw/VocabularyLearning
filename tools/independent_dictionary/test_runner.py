@@ -97,6 +97,30 @@ class RunnerTests(unittest.TestCase):
             sleep.assert_called_once_with(20)
         self.assertTrue(report['complete'])
 
+    def test_partial_batch_keeps_valid_words_and_retries_only_invalid(self):
+        words = self.words + [{**self.words[0], 'id': 'w2', 'text': 'pear', 'normalized_text': 'pear'}]
+        second = {**self.entry, 'word_id': 'w2', 'word': 'pear'}
+        calls = []
+        def provider(batch):
+            calls.append([w['id'] for w in batch])
+            if len(calls) == 1:
+                return [self.entry, {**second, 'senses': []}]
+            return [second]
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'entries.jsonl'
+            report = self.runner.generate(words, output, provider, retries=1)
+            self.assertTrue(report['complete'])
+            self.assertEqual(len(self.runner.read_jsonl(output)), 2)
+        self.assertEqual(calls, [['w1', 'w2'], ['w2']])
+
+    def test_partial_batch_checkpoint_survives_invalid_word_exhaustion(self):
+        words = self.words + [{**self.words[0], 'id': 'w2', 'text': 'pear', 'normalized_text': 'pear'}]
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'entries.jsonl'
+            report = self.runner.generate(words, output, lambda _: [self.entry], retries=0)
+            self.assertEqual(report['generated_words'], 1)
+            self.assertEqual(self.runner.read_jsonl(output), [self.entry])
+
 
 if __name__ == '__main__':
     unittest.main()

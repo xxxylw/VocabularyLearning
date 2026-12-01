@@ -112,12 +112,19 @@ def generate(words, output, provider, batch_size=25, retries=2, max_seconds=None
             try:
                 generated = provider(batch)
                 report = validate(batch, generated)
-                if not report['complete']:
+                valid_ids = {word['id'] for word in batch} - set(report['missing_word_ids'])
+                accepted = [entry for entry in generated if entry.get('word_id') in valid_ids]
+                if accepted:
+                    entries.extend(accepted)
+                    temp = output.with_suffix('.jsonl.tmp')
+                    temp.write_text(''.join(json.dumps(e, ensure_ascii=False) + '\n' for e in entries), encoding='utf-8')
+                    os.replace(temp, output)
+                    checkpoint_report = validate(words, entries)
+                    checkpoint_report['failed_batches'] = failures
+                    atomic_json(output.parent / 'report.json', checkpoint_report)
+                batch = [word for word in batch if word['id'] not in valid_ids]
+                if batch:
                     raise ValueError(json.dumps(report))
-                entries.extend(generated)
-                temp = output.with_suffix('.jsonl.tmp')
-                temp.write_text(''.join(json.dumps(e, ensure_ascii=False) + '\n' for e in entries), encoding='utf-8')
-                os.replace(temp, output)
                 consecutive_failures = 0
                 break
             except (ValueError, OSError, subprocess.SubprocessError) as error:
