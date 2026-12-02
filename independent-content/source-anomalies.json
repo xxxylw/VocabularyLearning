@@ -1,0 +1,102 @@
+{
+  "checked_at": "2026-12-02T06:23:49.332300+00:00",
+  "basis": "Only manifest headwords, part-of-speech hints and book membership; no source dictionary definitions read.",
+  "scope_note": "These are source-quality flags, not a claim that every string is impossible as a proper name or domain-specific abbreviation. No production data changed.",
+  "anomalies": [
+    {
+      "id": "5b1fbfb7ff714a2790378c987979dae3",
+      "normalized_text": "cadn",
+      "parts_of_speech": [
+        "word"
+      ],
+      "text": "cadn",
+      "classification": "suspected_nonstandard_or_incomplete_source_headword",
+      "disposition": "needs_source_verification_no_definition_generated",
+      "reason": "An unexplained letter sequence, not identifiable as an ordinary standalone English word from this manifest. It might be an acronym or import/OCR error; its intended form cannot be inferred safely.",
+      "book_memberships": [
+        {
+          "book_id": "tem4-dagang-2026",
+          "normalized_text": "cadn",
+          "sequence_index": 6680,
+          "book_title": "TEM-4 Syllabus Vocabulary"
+        }
+      ]
+    },
+    {
+      "id": "70be027fb807416ca8dce13ac1b35c2f",
+      "normalized_text": "judg",
+      "parts_of_speech": [
+        "noun"
+      ],
+      "text": "judg",
+      "classification": "suspected_nonstandard_or_incomplete_source_headword",
+      "disposition": "needs_source_verification_no_definition_generated",
+      "reason": "Appears to be a truncated spelling or abbreviation. The isolated form does not identify a standard general-English learner headword. Do not silently replace it with judge; check the source page.",
+      "book_memberships": [
+        {
+          "book_id": "tem4-ruyudeshui-2026",
+          "normalized_text": "judg",
+          "sequence_index": 3024,
+          "book_title": "Like Fish in Water: TEM-4"
+        }
+      ]
+    },
+    {
+      "id": "3a659a22-f890-47bf-bf93-4f07944cdb62",
+      "normalized_text": "kangaroopenguinturtlecricketbutterfly",
+      "parts_of_speech": [
+        "word"
+      ],
+      "text": "kangaroopenguinturtlecricketbutterfly",
+      "classification": "suspected_nonstandard_or_incomplete_source_headword",
+      "disposition": "needs_source_verification_no_definition_generated",
+      "reason": "Several animal names are joined with no boundaries. This strongly suggests an import segmentation error rather than one standard lexical item. Do not assign the combined string a fabricated meaning or automatically split the original source without checking.",
+      "book_memberships": [
+        {
+          "book_id": "default-book",
+          "normalized_text": "kangaroopenguinturtlecricketbutterfly",
+          "sequence_index": 394,
+          "book_title": "IELTS Vocabulary Classic"
+        }
+      ]
+    },
+    {
+      "id": "b6df1bda-bf2d-427c-8f1e-d5088a2d8adf",
+      "normalized_text": "mnst",
+      "parts_of_speech": [
+        "word"
+      ],
+      "text": "mnst",
+      "classification": "suspected_nonstandard_or_incomplete_source_headword",
+      "disposition": "needs_source_verification_no_definition_generated",
+      "reason": "An unexplained consonant sequence, not identifiable as an ordinary standalone English word from this manifest. It could be an abbreviation in another context, but no expansion or context is supplied.",
+      "book_memberships": [
+        {
+          "book_id": "default-book",
+          "normalized_text": "mnst",
+          "sequence_index": 3363,
+          "book_title": "IELTS Vocabulary Classic"
+        }
+      ]
+    },
+    {
+      "id": "8707bf5a917c400ea7d897aa09c0b0c2",
+      "normalized_text": "over-the-",
+      "parts_of_speech": [
+        "word"
+      ],
+      "text": "over-the-",
+      "classification": "suspected_nonstandard_or_incomplete_source_headword",
+      "disposition": "needs_source_verification_no_definition_generated",
+      "reason": "An unfinished hyphenated fragment ending in a hyphen; a following component is missing. It does not identify which complete expression was intended. Do not invent the final component.",
+      "book_memberships": [
+        {
+          "book_id": "kaoyan-hongbaoshu-2027",
+          "normalized_text": "over-the-",
+          "sequence_index": 6164,
+          "book_title": "Kaoyan English Red Book"
+        }
+      ]
+    }
+  ]
+}

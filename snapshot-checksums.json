@@ -1,7 +1,7 @@
 {
   ".gitignore": "30ccf5d13d83bd52beeea8e13b61b573d9a7cee6924933ebb28ec65492f852a5",
   "README-independent-dictionary.md": "c3b4072cf66d5fd045a735c4c18747bf5875fb022592954f17ae1ca15480e86b",
-  "GENERATION-STATUS.md": "862f19d9b190f65b1006646244f168be39d254e97d2e71b4de08ee7f15bb147f",
+  "GENERATION-STATUS.md": "23cfe2d3dbc4ec0f81a5fe13dde31717b23ba6a135ad2231cb33ab6d2f045a8f",
   "export_dictionary_manifest.py": "7cdf7fb6f9e8ed64e560cc11ab2e26f879cd60dadc9b929d3f17798875b45f04",
   "run_backup_job.py": "3c859893df93bc5f54d9761f46aad234d28c555267b7ce04bb36028e277e953b",
   "inventory-checksums.json": "3fcc24b197c1dff1ff343ccf095a78d614858743d019f2ab563f01aca588a771",
@@ -9,12 +9,13 @@
   "manifest/export-report.json": "6831256a6f1587e370b0f0555f94f0131e4ee258ba2b5ffd9237e7c03c85f3e0",
   "manifest/membership.jsonl": "37cc900272c0f33f926e5b21429290e45f575584a59a6ce97e57fdf09488ab59",
   "manifest/words.jsonl": "be5fd9b24940866ab6cebfc6f248ab7235f81d6379569b77df416ddd40f959fc",
-  "independent-content/entries.jsonl": "aebc2ec02aafceab3b78c2a11adea287be050e4edd2e05e98ee0b95d63fa2552",
-  "independent-content/report.json": "25e678d6712e1629e4e84521247417ee20ff815f8f381905eec48ddef42d54a6",
+  "independent-content/entries.jsonl": "71260dec526e24ec9f8e6bef23c1de08bfad6b09411fe517560fdbce22f43852",
+  "independent-content/report.json": "84e3de6f72d8ef65c5c3b43049dc4a86c24cfcee1a4ad5e420cff2f563303d5b",
+  "independent-content/source-anomalies.json": "a8ea0f0cdc6806a10fe3a9f89829565bdd9a01708df2ca0ac662aa4899e1027e",
   "tools/independent_dictionary/DESIGN.md": "f04c66db7587887e9ecc8ba1b472e81214b97b85e4da879a4c928e9e0f6ab59a",
   "tools/independent_dictionary/nightly_job.py": "c60d495084b370e58fe58770c6ee1efd18b90d4377103a4bd94d5ab6f64d49c1",
   "tools/independent_dictionary/runner.py": "9af1defdc8f0795f7d8bccef6271f23efb34615a408940d334cf8bd9df8fc38e",
   "tools/independent_dictionary/test_export.py": "0df34e4802b4a96a8de495f54219003e6ba8d07343304c89b04e5f5c2663a03d",
-  "tools/independent_dictionary/test_nightly.py": "71d343e75591b4d1aabfbde3c9f5840813fd735d7e00c60edf176c5413a87854",
+  "tools/independent_dictionary/test_nightly.py": "5d646451b9acd47c362fae3deea38604a81be1c62f174e7580d21ad16e455a3d",
   "tools/independent_dictionary/test_runner.py": "d30e85cdc150e92132b708b365c42a76fc49823fd78e58ab63c4ba5f29f9f3d9"
 }
