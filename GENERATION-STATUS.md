@@ -9,3 +9,9 @@ Human reviewed: 0. All content remains AI-generated and unreviewed. Structural v
 The official bundled Codex runtime with the existing gpt-6.1-sol configuration was verified. Earlier model-not-found failures from the old CLI/default model were resolved before this run.
 
 No production deployment, service restart, or learner-data changes. Finalized at 2026-12-01T20:11:14.044842+00:00. See independent-content/report.json and job-state.json.
+
+## Morning acceptance report, 2026-12-02 08:15 CST
+
+Completed 5,450 of 16,858 headwords (10,233 senses); 11,408 headwords remain. Fresh offline validation found zero structural errors and 201 readability/example-form warnings. Human-reviewed count remains zero. All three writers stopped after their provider errors were classified as quota_exhausted. No resets were consumed by this task and no third-party gateway was used. The account usage panel currently permits ordinary requests; the historical error classification does not establish a permanent account restriction. No generation process is being restarted as part of the expired night-monitoring schedule. Checkpoints are preserved for subsequent continuation.
+
+GitHub branch and server archive were verified to contain the same snapshot; all per-file hashes were checked. No full content.sqlite was published because full coverage was not reached. No production deployment or database/user-data modification occurred. The temporary night-monitoring automation is being removed at its deadline.
