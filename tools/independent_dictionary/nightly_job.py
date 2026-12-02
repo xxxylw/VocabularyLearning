@@ -17,6 +17,20 @@ def partition(words, workers):
     return [words[index::workers] for index in range(workers)]
 
 
+def generation_scope(words, seeds, anomalies):
+    expected = {word['id'] for word in words}
+    excluded = {anomaly['id'] for anomaly in anomalies}
+    if excluded - expected:
+        raise ValueError('Unknown ID in source anomaly exclusions')
+    seeded = {entry['word_id'] for entry in seeds}
+    pending = [word for word in words if word['id'] not in seeded and word['id'] not in excluded]
+    audit = {'expected_words': len(words), 'generation_target_words': len(expected - excluded),
+             'excluded_source_anomaly_ids': sorted(excluded),
+             'excluded_source_anomalies': anomalies,
+             'exclusion_note': 'Excluded only from automatic generation; full manifest validation still counts these IDs as missing until independently resolved.'}
+    return pending, audit
+
+
 def merge_unique(words, groups):
     expected = {word['id'] for word in words}
     entries = {}
@@ -53,8 +67,10 @@ def main():
     seeds = runner.read_jsonl(output)
     if runner.validate(words, seeds)['errors']:
         raise ValueError('Seed checkpoint invalid')
-    seeded = {entry['word_id'] for entry in seeds}
-    pending = [word for word in words if word['id'] not in seeded]
+    anomaly_path = root / 'independent-content/source-anomalies.json'
+    anomalies = json.loads(anomaly_path.read_text(encoding='utf-8')).get('anomalies', []) if anomaly_path.exists() else []
+    pending, scope_audit = generation_scope(words, seeds, anomalies)
+    runner.atomic_json(root / 'independent-content/generation-scope.json', scope_audit)
     state_path = root / 'independent-content/job-state.json'
     work = root / 'nightly-work'
     work.mkdir(exist_ok=True)
@@ -106,7 +122,7 @@ def main():
             command = [sys.executable, str(Path(__file__).with_name('runner.py')), '--manifest', str(job['manifest']), '--output', str(job['directory'] / 'entries.jsonl'), '--batch-size', str(batch_sizes[job['round']]), '--retries', '1', '--model', args.model, '--max-seconds', str(max(0, deadline - time.monotonic()))]
             job['process'] = subprocess.Popen(command, cwd=root, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
             job['log'] = log
-        status = {'started_or_updated_at': datetime.now(timezone.utc).isoformat(), 'seed_words': len(seeds), 'expected_words': len(words), 'deployed': False, 'workers': []}
+        status = {'started_or_updated_at': datetime.now(timezone.utc).isoformat(), 'seed_words': len(seeds), **scope_audit, 'deployed': False, 'workers': []}
         for job in jobs:
             report_path = job['directory'] / 'report.json'
             report = json.loads(report_path.read_text(encoding='utf-8')) if report_path.exists() else {}
@@ -124,6 +140,7 @@ def main():
         groups.append(entries)
     merged = merge_unique(words, groups)
     report = runner.validate(words, merged)
+    report.update(scope_audit)
     if report['errors']:
         raise ValueError('Merged content invalid')
     write_jsonl(output, merged)
