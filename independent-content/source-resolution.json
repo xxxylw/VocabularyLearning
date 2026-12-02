@@ -1,0 +1,23 @@
+{
+  "resolutions": [
+    {
+      "raw_word_id": "8707bf5a917c400ea7d897aa09c0b0c2",
+      "raw_word": "over-the-",
+      "canonical_word_id": "9f59e765d99941f6a17a0a18ce520980",
+      "canonical_word": "over-the-counter",
+      "status": "resolved_alias",
+      "evidence": {
+        "method": "headword-only comparison of two original source files at a fixed commit; no dictionary definitions used",
+        "repository": "https://github.com/3056810551/2027-kaoyan-english-redbook-json",
+        "commit": "f12139c56bddb2bcad709caf583710bdb3ee7736",
+        "complete_source": {"path": "words.json", "line": 36989, "page": 309, "index": 6165},
+        "truncated_source": {"path": "category_page_assign.json", "line": 36995},
+        "matching_neighbor_headwords": ["overstate", "overstep", "overvalue", "overwhelmingly"],
+        "local_importer": "scripts/build_hongbaoshu_wordlist.py",
+        "book_id": "kaoyan-hongbaoshu-2027",
+        "sequence_index": 6164,
+        "note": "Raw inventory and production are unchanged. This backup stores an explicit alias to an existing independently defined canonical headword."
+      }
+    }
+  ]
+}

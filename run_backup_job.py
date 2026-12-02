@@ -32,7 +32,7 @@ def synchronize():
     for directory in ('manifest', 'independent-content', 'tools/independent_dictionary'):
         base = ROOT / directory
         if base.exists():
-            files.extend(f.relative_to(ROOT) for f in base.rglob('*') if f.is_file() and '__pycache__' not in f.parts and f.name != 'job-state.json' and not f.name.endswith('.tmp') and (f.suffix != '.sqlite' or report['complete']))
+            files.extend(f.relative_to(ROOT) for f in base.rglob('*') if f.is_file() and '__pycache__' not in f.parts and (f.name != 'job-state.json' or bool(json.loads(f.read_text(encoding='utf-8')).get('finished_at'))) and not f.name.endswith('.tmp') and (f.suffix != '.sqlite' or report['complete']))
     for directory in ('docs/superpowers/specs', 'docs/superpowers/plans'):
         files.extend(f.relative_to(ROOT) for f in (ROOT / directory).glob('*independent*') if f.is_file())
     staged_before = set(run(['git', 'diff', '--cached', '--name-only']).splitlines())
